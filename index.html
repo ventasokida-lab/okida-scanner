@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Okida Ventas">
+<meta name="theme-color" content="#0f0f0f">
+<title>Okida · Ventas Sullivan</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{--bg:#0f0f0f;--bg2:#1a1a1a;--bg3:#242424;--border:#2e2e2e;--text:#f0f0f0;--text2:#888;--orange:#F26522;--red:#E24B4A;--green:#27AE60;--blue:#378ADD;--r:12px;--rsm:8px}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display',Arial,sans-serif;overflow:hidden}
+.app{display:flex;flex-direction:column;height:100vh;height:100dvh}
+
+/* ── HEADER ── */
+.header{background:var(--bg2);border-bottom:1px solid var(--border);padding:12px 16px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;padding-top:env(safe-area-inset-top,12px)}
+.header-title{font-size:17px;font-weight:600}
+.header-sub{font-size:11px;color:var(--text2);margin-top:1px}
+.header-badge{background:var(--orange);color:#fff;border-radius:20px;padding:4px 12px;font-size:12px;font-weight:600}
+
+/* ── TABS ── */
+.tabs{display:flex;background:var(--bg2);border-bottom:1px solid var(--border);flex-shrink:0}
+.tab{flex:1;padding:12px;text-align:center;font-size:12px;font-weight:500;color:var(--text2);cursor:pointer;border-bottom:2px solid transparent;transition:all .15s}
+.tab.active{color:var(--orange);border-bottom-color:var(--orange)}
+
+/* ── PÁGINAS ── */
+.pages{flex:1;overflow:hidden;position:relative}
+.pg{position:absolute;inset:0;overflow-y:auto;display:none;padding:16px;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 16px)}
+.pg.active{display:block}
+
+/* ── SCANNER ── */
+.scanner-wrap{position:relative;background:#000;border-radius:var(--r);overflow:hidden;margin-bottom:14px;aspect-ratio:1/1;max-height:300px}
+#video{width:100%;height:100%;object-fit:cover;display:block}
+.scan-overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.scan-frame{width:65%;height:65%;border:2px solid var(--orange);border-radius:8px;position:relative}
+.scan-frame::before,.scan-frame::after{content:'';position:absolute;width:20px;height:20px;border-color:var(--orange);border-style:solid}
+.scan-frame::before{top:-2px;left:-2px;border-width:3px 0 0 3px;border-radius:4px 0 0 0}
+.scan-frame::after{bottom:-2px;right:-2px;border-width:0 3px 3px 0;border-radius:0 0 4px 0}
+.scan-line{position:absolute;left:10%;right:10%;height:2px;background:linear-gradient(90deg,transparent,var(--orange),transparent);animation:scan 2s linear infinite}
+@keyframes scan{0%{top:10%}100%{top:90%}}
+.scan-status{text-align:center;padding:10px;font-size:13px;color:var(--text2);margin-bottom:10px}
+.scan-status.ok{color:var(--green)}
+.scan-status.err{color:var(--red)}
+.manual-input{display:flex;gap:8px;margin-bottom:14px}
+.manual-input input{flex:1;padding:10px 12px;border:1px solid var(--border);border-radius:var(--rsm);background:var(--bg3);color:var(--text);font-size:14px;font-family:inherit}
+.manual-input input:focus{outline:none;border-color:var(--orange)}
+
+/* ── CARRITO DE VENTA ── */
+.venta-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.venta-title{font-size:14px;font-weight:600}
+.venta-clear{font-size:12px;color:var(--red);cursor:pointer}
+.venta-item{background:var(--bg2);border:1px solid var(--border);border-radius:var(--rsm);padding:12px;margin-bottom:8px;display:flex;align-items:center;gap:10px}
+.venta-item-img{width:44px;height:44px;border-radius:6px;object-fit:cover;background:var(--bg3);flex-shrink:0}
+.venta-item-img.placeholder{display:flex;align-items:center;justify-content:center;font-size:22px}
+.venta-item-info{flex:1;min-width:0}
+.venta-item-name{font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.venta-item-price{font-size:15px;font-weight:700;color:var(--green);margin-top:2px}
+.venta-item-cat{font-size:10px;color:var(--text2);margin-top:1px}
+.qty-ctrl{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.qty-btn{width:30px;height:30px;border-radius:50%;border:1px solid var(--border);background:var(--bg3);color:var(--text);font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-weight:300}
+.qty-btn.minus{color:var(--red)}
+.qty-btn.plus{color:var(--green)}
+.qty-num{font-size:16px;font-weight:600;min-width:24px;text-align:center}
+.venta-total-bar{background:var(--bg2);border:1px solid var(--orange);border-radius:var(--rsm);padding:14px 16px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center}
+.venta-total-bar .lbl{font-size:12px;color:var(--text2)}
+.venta-total-bar .val{font-size:22px;font-weight:700;color:var(--orange)}
+.btn-cobrar{width:100%;padding:16px;background:var(--green);color:#fff;border:none;border-radius:var(--r);font-size:16px;font-weight:600;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:8px}
+.btn-cobrar:active{background:#1e8449}
+.empty-cart{text-align:center;padding:40px 20px;color:var(--text2)}
+.empty-cart .ico{font-size:48px;margin-bottom:12px}
+.empty-cart p{font-size:13px}
+
+/* ── CANAL SELECTOR ── */
+.canal-selector{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:14px}
+.canal-btn{padding:10px;border-radius:var(--rsm);border:1px solid var(--border);background:var(--bg3);color:var(--text2);font-size:13px;font-weight:500;cursor:pointer;text-align:center;transition:all .15s;font-family:inherit}
+.canal-btn.active{border-color:var(--orange);background:rgba(242,101,34,.15);color:var(--orange)}
+
+/* ── INVENTARIO ── */
+.inv-item{background:var(--bg2);border:1px solid var(--border);border-radius:var(--rsm);padding:12px;margin-bottom:8px;display:flex;align-items:center;gap:10px}
+.inv-item-info{flex:1;min-width:0}
+.inv-item-name{font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.inv-item-bar{font-size:10px;color:var(--text2);margin-top:2px;font-family:monospace}
+.inv-item-prices{font-size:11px;color:var(--text2);margin-top:3px}
+.inv-stock{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.inv-stock-num{font-size:18px;font-weight:700;min-width:30px;text-align:center}
+.inv-stock-num.low{color:var(--red)}
+.inv-stock-num.ok{color:var(--green)}
+.add-prod-btn{width:100%;padding:14px;background:var(--orange);color:#fff;border:none;border-radius:var(--r);font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;margin-bottom:14px;display:flex;align-items:center;justify-content:center;gap:8px}
+
+/* ── RESUMEN ── */
+.res-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:16px;margin-bottom:12px}
+.res-card-title{font-size:12px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.5px;margin-bottom:12px}
+.res-stat{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px}
+.res-stat:last-child{border-bottom:none}
+.res-stat .val{font-weight:600}
+.res-venta-item{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--border);font-size:12px}
+.res-venta-item:last-child{border-bottom:none}
+.res-venta-item img,.res-venta-item .ph-img{width:32px;height:32px;border-radius:4px;object-fit:cover;flex-shrink:0}
+.res-venta-item .ph-img{background:var(--bg3);display:flex;align-items:center;justify-content:center;font-size:16px}
+.export-btn{width:100%;padding:14px;background:var(--blue);color:#fff;border:none;border-radius:var(--r);font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;margin-bottom:10px;display:flex;align-items:center;justify-content:center;gap:8px}
+.export-btn:active{background:#2471a3}
+.clear-day-btn{width:100%;padding:12px;background:transparent;color:var(--red);border:1px solid var(--red);border-radius:var(--r);font-size:13px;font-weight:500;cursor:pointer;font-family:inherit}
+
+/* ── MODAL AGREGAR PRODUCTO ── */
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:999;align-items:flex-end;justify-content:center}
+.modal.open{display:flex}
+.modal-box{background:var(--bg2);border-radius:var(--r) var(--r) 0 0;width:100%;max-height:85vh;overflow-y:auto;padding:20px;padding-bottom:calc(env(safe-area-inset-bottom,0px)+20px)}
+.modal-handle{width:36px;height:4px;background:var(--border);border-radius:2px;margin:0 auto 16px}
+.modal-title{font-size:16px;font-weight:600;margin-bottom:16px}
+.fg{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+.fg label{font-size:12px;color:var(--text2);font-weight:500}
+.fg input,.fg select{padding:10px 12px;border:1px solid var(--border);border-radius:var(--rsm);background:var(--bg3);color:var(--text);font-size:14px;font-family:inherit}
+.fg input:focus,.fg select:focus{outline:none;border-color:var(--orange)}
+.price-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.modal-save{width:100%;padding:14px;background:var(--orange);color:#fff;border:none;border-radius:var(--rsm);font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;margin-top:8px}
+.modal-cancel{width:100%;padding:12px;background:transparent;color:var(--text2);border:1px solid var(--border);border-radius:var(--rsm);font-size:13px;cursor:pointer;font-family:inherit;margin-top:8px}
+
+/* ── COBRO ── */
+.cobro-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:999;align-items:center;justify-content:center;padding:20px}
+.cobro-modal.open{display:flex}
+.cobro-box{background:var(--bg2);border-radius:var(--r);width:100%;max-width:380px;padding:24px;text-align:center}
+.cobro-total{font-size:42px;font-weight:700;color:var(--orange);margin:16px 0 8px}
+.cobro-lbl{font-size:13px;color:var(--text2);margin-bottom:20px}
+.cobro-input-wrap{margin-bottom:16px}
+.cobro-input-wrap label{font-size:12px;color:var(--text2);display:block;margin-bottom:6px}
+.cobro-input-wrap input{width:100%;padding:12px;border:1px solid var(--border);border-radius:var(--rsm);background:var(--bg3);color:var(--text);font-size:18px;font-family:inherit;text-align:center}
+.cobro-cambio{font-size:22px;font-weight:700;color:var(--green);margin:10px 0}
+.cobro-cambio.neg{color:var(--red)}
+.cobro-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.cobro-btns .cancel{padding:12px;background:var(--bg3);color:var(--text2);border:1px solid var(--border);border-radius:var(--rsm);font-size:14px;cursor:pointer;font-family:inherit}
+.cobro-btns .confirm{padding:12px;background:var(--green);color:#fff;border:none;border-radius:var(--rsm);font-size:14px;font-weight:600;cursor:pointer;font-family:inherit}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:calc(env(safe-area-inset-bottom,0px)+80px);left:50%;transform:translateX(-50%) translateY(20px);background:var(--bg2);border:1px solid var(--border);border-radius:20px;padding:10px 20px;font-size:13px;opacity:0;transition:all .3s;z-index:9999;white-space:nowrap}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.green{border-color:var(--green);color:var(--green)}
+.toast.red{border-color:var(--red);color:var(--red)}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div>
+      <div class="header-title">◈ Okida Ventas</div>
+      <div class="header-sub" id="hdr-fecha">Cargando...</div>
+    </div>
+    <div class="header-badge" id="hdr-total">$0</div>
+  </div>
+
+  <!-- TABS -->
+  <div class="tabs">
+    <div class="tab active" onclick="showTab('scanner')">📷 Escáner</div>
+    <div class="tab" onclick="showTab('inventario')">📦 Inventario</div>
+    <div class="tab" onclick="showTab('resumen')">📊 Resumen</div>
+  </div>
+
+  <!-- PÁGINAS -->
+  <div class="pages">
+
+    <!-- SCANNER + VENTA -->
+    <div class="pg active" id="pg-scanner">
+
+      <!-- Canal -->
+      <div style="margin-bottom:12px">
+        <div style="font-size:11px;color:var(--text2);font-weight:600;text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px">Canal de venta</div>
+        <div class="canal-selector">
+          <button class="canal-btn active" data-canal="Sullivan" onclick="setCanal(this)">🏪 Sullivan</button>
+          <button class="canal-btn" data-canal="Shopify" onclick="setCanal(this)">🌐 Shopify</button>
+          <button class="canal-btn" data-canal="ML" onclick="setCanal(this)">⭐ Mercado Libre</button>
+          <button class="canal-btn" data-canal="Amazon" onclick="setCanal(this)">📦 Amazon</button>
+        </div>
+      </div>
+
+      <!-- Escáner -->
+      <div class="scanner-wrap" id="scanner-wrap">
+        <video id="video" playsinline autoplay muted></video>
+        <div class="scan-overlay">
+          <div class="scan-frame">
+            <div class="scan-line"></div>
+          </div>
+        </div>
+      </div>
+      <div class="scan-status" id="scan-status">Apunta la cámara al código de barras</div>
+
+      <!-- Input manual -->
+      <div class="manual-input">
+        <input type="text" id="manual-bar" placeholder="O escribe/pega el código..." inputmode="numeric">
+        <button onclick="buscarManual()" style="padding:10px 14px;background:var(--orange);color:#fff;border:none;border-radius:var(--rsm);font-size:13px;cursor:pointer;font-family:inherit;font-weight:600">OK</button>
+      </div>
+
+      <!-- Carrito venta actual -->
+      <div class="venta-header">
+        <div class="venta-title">Venta actual</div>
+        <span class="venta-clear" onclick="limpiarVenta()">Limpiar</span>
+      </div>
+
+      <div id="carrito-container">
+        <div class="empty-cart">
+          <div class="ico">🛒</div>
+          <p>Escanea un producto para agregarlo</p>
+        </div>
+      </div>
+
+      <div class="venta-total-bar" id="total-bar" style="display:none">
+        <div><div class="lbl">Total a cobrar</div><div style="font-size:11px;color:var(--text2);margin-top:2px" id="items-count">0 productos</div></div>
+        <div class="val" id="total-venta">$0</div>
+      </div>
+
+      <button class="btn-cobrar" id="btn-cobrar" style="display:none" onclick="abrirCobro()">
+        💳 Cobrar
+      </button>
+    </div>
+
+    <!-- INVENTARIO -->
+    <div class="pg" id="pg-inventario">
+      <button class="add-prod-btn" onclick="abrirModal()">
+        ➕ Agregar producto al inventario
+      </button>
+      <div id="inv-list"></div>
+    </div>
+
+    <!-- RESUMEN DEL DÍA -->
+    <div class="pg" id="pg-resumen">
+      <div class="res-card">
+        <div class="res-card-title">Resumen del día</div>
+        <div id="res-stats"></div>
+      </div>
+      <div class="res-card">
+        <div class="res-card-title">Ventas realizadas</div>
+        <div id="res-ventas"></div>
+      </div>
+      <button class="export-btn" onclick="exportarDia()">💾 Exportar al Dashboard</button>
+      <button class="clear-day-btn" onclick="nuevoDia()">🗑 Iniciar nuevo día</button>
+    </div>
+
+  </div>
+</div>
+
+<!-- MODAL AGREGAR PRODUCTO -->
+<div class="modal" id="modal-prod">
+  <div class="modal-box">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Agregar producto</div>
+    <div class="fg"><label>Código de barras</label><input type="text" id="p-bar" placeholder="Escanea o escribe el código" inputmode="numeric"></div>
+    <div class="fg"><label>Nombre del producto</label><input type="text" id="p-name" placeholder="Ej: Adaptador OTG Toocki"></div>
+    <div class="fg"><label>Foto (opcional)</label>
+      <div style="display:flex;align-items:center;gap:10px">
+        <div id="p-img-preview" style="width:56px;height:56px;border-radius:8px;background:var(--bg3);border:1px dashed var(--border);display:flex;align-items:center;justify-content:center;font-size:28px;cursor:pointer;overflow:hidden" onclick="document.getElementById('p-img-file').click()">📷</div>
+        <input type="file" id="p-img-file" accept="image/*" style="display:none" onchange="loadProdImg(this)">
+        <span style="font-size:12px;color:var(--text2)">Toca para agregar foto</span>
+      </div>
+    </div>
+    <div class="fg"><label>Costo unitario ($)</label><input type="number" id="p-cost" placeholder="0.00" step="0.01" min="0"></div>
+    <div class="fg"><label>Stock inicial (piezas)</label><input type="number" id="p-stock" placeholder="Ej: 10" min="1" step="1"></div>
+    <div style="font-size:11px;color:var(--text2);font-weight:600;text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px">Precios de venta por canal</div>
+    <div class="price-grid">
+      <div class="fg"><label>Sullivan ($)</label><input type="number" id="p-sullivan" placeholder="0.00" step="0.01"></div>
+      <div class="fg"><label>Shopify ($)</label><input type="number" id="p-shopify" placeholder="0.00" step="0.01"></div>
+      <div class="fg"><label>Mercado Libre ($)</label><input type="number" id="p-ml" placeholder="0.00" step="0.01"></div>
+      <div class="fg"><label>Amazon ($)</label><input type="number" id="p-amazon" placeholder="0.00" step="0.01"></div>
+    </div>
+    <button class="modal-save" onclick="guardarProducto()">✓ Guardar producto</button>
+    <button class="modal-cancel" onclick="cerrarModal()">Cancelar</button>
+  </div>
+</div>
+
+<!-- MODAL COBRO -->
+<div class="cobro-modal" id="modal-cobro">
+  <div class="cobro-box">
+    <div style="font-size:14px;color:var(--text2)">Total a cobrar</div>
+    <div class="cobro-total" id="cobro-total">$0</div>
+    <div class="cobro-lbl" id="cobro-canal">Canal: Sullivan</div>
+    <div class="cobro-input-wrap">
+      <label>Efectivo recibido ($)</label>
+      <input type="number" id="cobro-efectivo" placeholder="0.00" inputmode="decimal" oninput="calcCambio()">
+    </div>
+    <div style="font-size:12px;color:var(--text2);margin-bottom:4px">Cambio a entregar</div>
+    <div class="cobro-cambio" id="cobro-cambio">$0.00</div>
+    <div class="cobro-btns">
+      <button class="cancel" onclick="cerrarCobro()">Cancelar</button>
+      <button class="confirm" onclick="confirmarVenta()">✓ Confirmar</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ── DATOS ──
+const KEY_INV='okida_inv_v1';
+const KEY_VEN='okida_ventas_v1';
+const KEY_DIA='okida_dia_v1';
+
+function getInv(){try{return JSON.parse(localStorage.getItem(KEY_INV)||'[]')}catch(e){return[]}}
+function saveInv(d){localStorage.setItem(KEY_INV,JSON.stringify(d))}
+function getVentas(){try{return JSON.parse(localStorage.getItem(KEY_VEN)||'[]')}catch(e){return[]}}
+function saveVentas(d){localStorage.setItem(KEY_VEN,JSON.stringify(d))}
+
+let carrito=[];
+let canalActual='Sullivan';
+let streamActivo=null;
+let scanning=false;
+let prodImgB64='';
+
+// ── FECHA ──
+function fechaHoy(){
+  const d=new Date();
+  return d.toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long'});
+}
+document.getElementById('hdr-fecha').textContent=fechaHoy();
+
+// ── TABS ──
+function showTab(t){
+  document.querySelectorAll('.tab').forEach((el,i)=>el.classList.toggle('active',['scanner','inventario','resumen'][i]===t));
+  document.querySelectorAll('.pg').forEach(p=>p.classList.remove('active'));
+  document.getElementById('pg-'+t).classList.add('active');
+  if(t==='inventario') renderInv();
+  if(t==='resumen') renderResumen();
+  if(t!=='scanner' && streamActivo){streamActivo.getTracks().forEach(tr=>tr.stop());streamActivo=null;scanning=false;}
+  if(t==='scanner') iniciarScanner();
+}
+
+// ── CANAL ──
+function setCanal(btn){
+  document.querySelectorAll('.canal-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  canalActual=btn.dataset.canal;
+  renderCarrito();
+}
+
+// ── SCANNER ──
+async function iniciarScanner(){
+  if(streamActivo) return;
+  try{
+    const stream=await navigator.mediaDevices.getUserMedia({
+      video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}}
+    });
+    streamActivo=stream;
+    const video=document.getElementById('video');
+    video.srcObject=stream;
+    await video.play();
+    scanning=true;
+    document.getElementById('scan-status').textContent='Cámara activa — apunta al código';
+    document.getElementById('scan-status').className='scan-status ok';
+
+    // Usar BarcodeDetector si está disponible (Chrome/Safari moderno)
+    if('BarcodeDetector' in window){
+      const detector=new BarcodeDetector({formats:['ean_13','ean_8','code_128','code_39','upc_a','upc_e','qr_code']});
+      let lastCode='';let lastTime=0;
+      async function detectLoop(){
+        if(!scanning) return;
+        try{
+          const codes=await detector.detect(video);
+          if(codes.length>0){
+            const code=codes[0].rawValue;
+            const now=Date.now();
+            if(code!==lastCode||now-lastTime>3000){
+              lastCode=code;lastTime=now;
+              onBarcode(code);
+            }
+          }
+        }catch(e){}
+        if(scanning) requestAnimationFrame(detectLoop);
+      }
+      detectLoop();
+    } else {
+      document.getElementById('scan-status').textContent='Escáner no disponible en este navegador — usa entrada manual';
+      document.getElementById('scan-status').className='scan-status err';
+    }
+  }catch(err){
+    document.getElementById('scan-status').textContent='Sin acceso a cámara — usa entrada manual';
+    document.getElementById('scan-status').className='scan-status err';
+    console.error(err);
+  }
+}
+
+function onBarcode(code){
+  vibrar();
+  const inv=getInv();
+  const prod=inv.find(p=>p.barcode===code);
+  if(!prod){
+    document.getElementById('scan-status').textContent='⚠ Código '+code+' no está en inventario';
+    document.getElementById('scan-status').className='scan-status err';
+    // Precargar el código en el modal para agregarlo rápido
+    setTimeout(()=>{
+      if(confirm('Código '+code+' no encontrado. ¿Agregar al inventario?')){
+        document.getElementById('p-bar').value=code;
+        abrirModal();
+      }
+    },300);
+    return;
+  }
+  agregarAlCarrito(prod);
+}
+
+function buscarManual(){
+  const code=document.getElementById('manual-bar').value.trim();
+  if(!code) return;
+  document.getElementById('manual-bar').value='';
+  onBarcode(code);
+}
+
+document.getElementById('manual-bar').addEventListener('keydown',e=>{if(e.key==='Enter') buscarManual();});
+
+// ── CARRITO ──
+function agregarAlCarrito(prod){
+  const precio=prod.precios[canalActual]||0;
+  if(!precio){
+    toast('⚠ Sin precio para '+canalActual,'red');
+    return;
+  }
+  // Verificar stock
+  const stockDisp=prod.stock;
+  const enCarrito=carrito.find(it=>it.barcode===prod.barcode);
+  const cantEnCarrito=enCarrito?enCarrito.qty:0;
+  if(cantEnCarrito>=stockDisp){
+    toast('⚠ Sin stock suficiente','red');
+    return;
+  }
+  if(enCarrito){
+    enCarrito.qty++;
+  } else {
+    carrito.push({barcode:prod.barcode,name:prod.name,img:prod.img||'',precio,costo:prod.costo||0,qty:1,canal:canalActual});
+  }
+  document.getElementById('scan-status').textContent='✓ '+prod.name+' — '+fmt(precio);
+  document.getElementById('scan-status').className='scan-status ok';
+  vibrar();
+  renderCarrito();
+}
+
+function cambiarQty(barcode,delta){
+  const it=carrito.find(c=>c.barcode===barcode);
+  if(!it) return;
+  it.qty+=delta;
+  if(it.qty<=0) carrito=carrito.filter(c=>c.barcode!==barcode);
+  renderCarrito();
+}
+
+function limpiarVenta(){
+  if(carrito.length&&!confirm('¿Limpiar la venta actual?')) return;
+  carrito=[];renderCarrito();
+  document.getElementById('scan-status').textContent='Apunta la cámara al código de barras';
+  document.getElementById('scan-status').className='scan-status';
+}
+
+function renderCarrito(){
+  const cont=document.getElementById('carrito-container');
+  const totalBar=document.getElementById('total-bar');
+  const btnCobrar=document.getElementById('btn-cobrar');
+  if(!carrito.length){
+    cont.innerHTML='<div class="empty-cart"><div class="ico">🛒</div><p>Escanea un producto para agregarlo</p></div>';
+    totalBar.style.display='none';btnCobrar.style.display='none';
+    document.getElementById('hdr-total').textContent='$0';
+    return;
+  }
+  const total=carrito.reduce((s,it)=>s+it.precio*it.qty,0);
+  document.getElementById('total-venta').textContent=fmt(total);
+  document.getElementById('hdr-total').textContent=fmt(total);
+  document.getElementById('items-count').textContent=carrito.reduce((s,it)=>s+it.qty,0)+' piezas';
+  totalBar.style.display='flex';btnCobrar.style.display='flex';
+  cont.innerHTML=carrito.map(it=>`
+    <div class="venta-item">
+      ${it.img?`<img class="venta-item-img" src="${it.img}">`:`<div class="venta-item-img placeholder">📦</div>`}
+      <div class="venta-item-info">
+        <div class="venta-item-name">${it.name}</div>
+        <div class="venta-item-price">${fmt(it.precio)} c/u</div>
+        <div class="venta-item-cat">${it.canal} · Subtotal: ${fmt(it.precio*it.qty)}</div>
+      </div>
+      <div class="qty-ctrl">
+        <button class="qty-btn minus" onclick="cambiarQty('${it.barcode}',-1)">−</button>
+        <span class="qty-num">${it.qty}</span>
+        <button class="qty-btn plus" onclick="cambiarQty('${it.barcode}',1)">+</button>
+      </div>
+    </div>`).join('');
+}
+
+// ── COBRO ──
+function abrirCobro(){
+  const total=carrito.reduce((s,it)=>s+it.precio*it.qty,0);
+  document.getElementById('cobro-total').textContent=fmt(total);
+  document.getElementById('cobro-canal').textContent='Canal: '+canalActual;
+  document.getElementById('cobro-efectivo').value='';
+  document.getElementById('cobro-cambio').textContent='$0.00';
+  document.getElementById('cobro-cambio').className='cobro-cambio';
+  document.getElementById('modal-cobro').classList.add('open');
+  setTimeout(()=>document.getElementById('cobro-efectivo').focus(),300);
+}
+
+function calcCambio(){
+  const total=carrito.reduce((s,it)=>s+it.precio*it.qty,0);
+  const efec=parseFloat(document.getElementById('cobro-efectivo').value)||0;
+  const cambio=efec-total;
+  const el=document.getElementById('cobro-cambio');
+  el.textContent=cambio>=0?fmt(cambio):'Falta '+fmt(Math.abs(cambio));
+  el.className='cobro-cambio'+(cambio<0?' neg':'');
+}
+
+function cerrarCobro(){document.getElementById('modal-cobro').classList.remove('open');}
+
+function confirmarVenta(){
+  const total=carrito.reduce((s,it)=>s+it.precio*it.qty,0);
+  const efec=parseFloat(document.getElementById('cobro-efectivo').value)||0;
+  if(efec>0&&efec<total){if(!confirm('El efectivo recibido es menor al total. ¿Confirmar de todas formas?')) return;}
+
+  // Descontar stock
+  const inv=getInv();
+  carrito.forEach(it=>{
+    const prod=inv.find(p=>p.barcode===it.barcode);
+    if(prod) prod.stock=Math.max(0,prod.stock-it.qty);
+  });
+  saveInv(inv);
+
+  // Registrar venta
+  const ventas=getVentas();
+  ventas.push({
+    id:Date.now(),
+    fecha:new Date().toISOString().slice(0,10),
+    hora:new Date().toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'}),
+    canal:canalActual,
+    items:carrito.map(it=>({...it})),
+    total,
+    efectivo:efec,
+    cambio:efec-total
+  });
+  saveVentas(ventas);
+
+  cerrarCobro();
+  carrito=[];
+  renderCarrito();
+  toast('✓ Venta registrada — '+fmt(total),'green');
+  vibrar(2);
+}
+
+// ── INVENTARIO ──
+function renderInv(){
+  const inv=getInv();
+  const el=document.getElementById('inv-list');
+  if(!inv.length){
+    el.innerHTML='<div style="text-align:center;padding:40px;color:var(--text2);font-size:13px">Sin productos. Agrega tu primer producto.</div>';
+    return;
+  }
+  el.innerHTML=inv.map(p=>`
+    <div class="inv-item">
+      ${p.img?`<img class="venta-item-img" src="${p.img}" style="width:44px;height:44px;border-radius:6px;object-fit:cover;flex-shrink:0">`:`<div class="venta-item-img placeholder" style="width:44px;height:44px;border-radius:6px;background:var(--bg3);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0">📦</div>`}
+      <div class="inv-item-info">
+        <div class="inv-item-name">${p.name}</div>
+        <div class="inv-item-bar">${p.barcode}</div>
+        <div class="inv-item-prices">Sullivan: ${fmt(p.precios.Sullivan||0)} · ML: ${fmt(p.precios.ML||0)} · Shopify: ${fmt(p.precios.Shopify||0)}</div>
+      </div>
+      <div class="inv-stock">
+        <button onclick="ajustarStock('${p.barcode}',-1)" style="width:28px;height:28px;border-radius:50%;border:1px solid var(--border);background:var(--bg3);color:var(--red);font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center">−</button>
+        <span class="inv-stock-num ${p.stock<=2?'low':'ok'}">${p.stock}</span>
+        <button onclick="ajustarStock('${p.barcode}',1)" style="width:28px;height:28px;border-radius:50%;border:1px solid var(--border);background:var(--bg3);color:var(--green);font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center">+</button>
+      </div>
+    </div>`).join('');
+}
+
+function ajustarStock(barcode, delta){
+  const inv=getInv();
+  const p=inv.find(x=>x.barcode===barcode);
+  if(p){p.stock=Math.max(0,p.stock+delta);saveInv(inv);renderInv();}
+}
+
+// ── MODAL PRODUCTO ──
+function abrirModal(){document.getElementById('modal-prod').classList.add('open');}
+function cerrarModal(){
+  document.getElementById('modal-prod').classList.remove('open');
+  ['p-bar','p-name','p-cost','p-stock','p-sullivan','p-shopify','p-ml','p-amazon'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('p-img-preview').innerHTML='📷';
+  prodImgB64='';
+}
+
+function loadProdImg(input){
+  const file=input.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=function(e){
+    const img=new Image();
+    img.onload=function(){
+      const canvas=document.createElement('canvas');
+      const MAX=120;let w=img.width,h=img.height;
+      if(w>h){if(w>MAX){h=h*MAX/w;w=MAX;}}else{if(h>MAX){w=w*MAX/h;h=MAX;}}
+      canvas.width=w;canvas.height=h;
+      canvas.getContext('2d').drawImage(img,0,0,w,h);
+      prodImgB64=canvas.toDataURL('image/jpeg',0.75);
+      document.getElementById('p-img-preview').innerHTML=`<img src="${prodImgB64}" style="width:100%;height:100%;object-fit:cover;border-radius:7px">`;
+    };
+    img.src=e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function guardarProducto(){
+  const bar=document.getElementById('p-bar').value.trim();
+  const name=document.getElementById('p-name').value.trim();
+  const costo=parseFloat(document.getElementById('p-cost').value)||0;
+  const stock=parseInt(document.getElementById('p-stock').value)||0;
+  if(!bar||!name){toast('Completa código y nombre','red');return;}
+  const inv=getInv();
+  if(inv.find(p=>p.barcode===bar)){
+    if(!confirm('Este código ya existe. ¿Actualizar el producto?')) return;
+  }
+  const idx=inv.findIndex(p=>p.barcode===bar);
+  const prod={
+    barcode:bar,name,img:prodImgB64,costo,stock,
+    precios:{
+      Sullivan:parseFloat(document.getElementById('p-sullivan').value)||0,
+      Shopify:parseFloat(document.getElementById('p-shopify').value)||0,
+      ML:parseFloat(document.getElementById('p-ml').value)||0,
+      Amazon:parseFloat(document.getElementById('p-amazon').value)||0,
+    }
+  };
+  if(idx>=0) inv[idx]=prod; else inv.push(prod);
+  saveInv(inv);
+  cerrarModal();
+  renderInv();
+  toast('✓ Producto guardado','green');
+}
+
+// ── RESUMEN ──
+function renderResumen(){
+  const ventas=getVentas();
+  const hoy=new Date().toISOString().slice(0,10);
+  const hoyVentas=ventas.filter(v=>v.fecha===hoy);
+  const totalHoy=hoyVentas.reduce((s,v)=>s+v.total,0);
+  const piezasHoy=hoyVentas.reduce((s,v)=>s+v.items.reduce((a,it)=>a+it.qty,0),0);
+  const ganHoy=hoyVentas.reduce((s,v)=>s+v.items.reduce((a,it)=>a+it.qty*(it.precio-(it.costo||0)),0),0);
+
+  // Stats
+  const statEl=document.getElementById('res-stats');
+  const byCanal={};
+  hoyVentas.forEach(v=>{if(!byCanal[v.canal])byCanal[v.canal]=0;byCanal[v.canal]+=v.total;});
+  statEl.innerHTML=`
+    <div class="res-stat"><span>Total vendido hoy</span><span class="val" style="color:var(--green)">${fmt(totalHoy)}</span></div>
+    <div class="res-stat"><span>Piezas vendidas</span><span class="val">${piezasHoy}</span></div>
+    <div class="res-stat"><span>Ganancia bruta</span><span class="val" style="color:var(--orange)">${fmt(ganHoy)}</span></div>
+    <div class="res-stat"><span>Transacciones</span><span class="val">${hoyVentas.length}</span></div>
+    ${Object.entries(byCanal).map(([c,v])=>`<div class="res-stat"><span>→ ${c}</span><span class="val">${fmt(v)}</span></div>`).join('')}`;
+
+  // Lista ventas
+  const venEl=document.getElementById('res-ventas');
+  if(!hoyVentas.length){venEl.innerHTML='<div style="text-align:center;padding:20px;color:var(--text2);font-size:13px">Sin ventas hoy todavía</div>';return;}
+  venEl.innerHTML=hoyVentas.reverse().map(v=>`
+    <div style="padding:10px 0;border-bottom:1px solid var(--border)">
+      <div style="display:flex;justify-content:space-between;margin-bottom:6px;font-size:12px">
+        <span style="color:var(--text2)">${v.hora} · ${v.canal}</span>
+        <span style="font-weight:600;color:var(--green)">${fmt(v.total)}</span>
+      </div>
+      ${v.items.map(it=>`
+        <div class="res-venta-item">
+          ${it.img?`<img src="${it.img}">`:`<div class="ph-img">📦</div>`}
+          <span style="flex:1">${it.name}</span>
+          <span style="color:var(--text2)">×${it.qty}</span>
+          <span style="font-weight:500;margin-left:8px">${fmt(it.precio*it.qty)}</span>
+        </div>`).join('')}
+    </div>`).join('');
+}
+
+// ── EXPORTAR ──
+function exportarDia(){
+  const ventas=getVentas();
+  const hoy=new Date().toISOString().slice(0,10);
+  const hoyVentas=ventas.filter(v=>v.fecha===hoy);
+  if(!hoyVentas.length){toast('Sin ventas hoy para exportar','red');return;}
+
+  // Crear JSON compatible con el dashboard principal
+  const txs=hoyVentas.map(v=>({
+    id:v.id,
+    fecha:v.fecha,
+    semana:semNum(v.fecha),
+    tipo:'Ingreso',
+    canal:v.canal,
+    desc:'Ventas '+v.canal+' '+v.hora,
+    notas:'',
+    items:v.items.map(it=>({
+      desc:it.name,
+      cat:'Ventas '+it.canal,
+      qty:it.qty,
+      cost:it.costo||0,
+      price:it.precio,
+      subtotal:it.precio*it.qty,
+      ganancia:it.qty*(it.precio-(it.costo||0)),
+      img:it.img||''
+    })),
+    total:v.total,
+    gananciaTotal:v.items.reduce((s,it)=>s+it.qty*(it.precio-(it.costo||0)),0)
+  }));
+
+  const json=JSON.stringify(txs,null,2);
+  const blob=new Blob([json],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;a.download='okida_ventas_sullivan_'+hoy+'.json';
+  document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(url);document.body.removeChild(a);},300);
+  toast('✓ Exportado — importa este JSON al dashboard','green');
+}
+
+function nuevoDia(){
+  if(!confirm('¿Iniciar nuevo día? Las ventas de hoy quedarán en el historial.')) return;
+  // No borramos ventas, solo limpiamos el carrito
+  carrito=[];renderCarrito();
+  toast('✓ Nuevo día iniciado','green');
+}
+
+// ── UTILIDADES ──
+function fmt(n){return'$'+Math.round(Math.abs(n)).toLocaleString('es-MX')}
+function semNum(f){const d=new Date(f),s=new Date(d.getFullYear(),0,1);return Math.ceil(((d-s)/86400000+s.getDay()+1)/7)}
+function vibrar(n=1){try{navigator.vibrate&&navigator.vibrate(n===2?[50,30,50]:[40]);}catch(e){}}
+function toast(msg,type='green'){
+  const el=document.getElementById('toast');
+  el.textContent=msg;el.className='toast '+type+' show';
+  setTimeout(()=>el.classList.remove('show'),2500);
+}
+
+// ── INIT ──
+iniciarScanner();
+renderCarrito();
+</script>
+</body>
+</html>
